@@ -2,66 +2,81 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="author" content="Thando Hlomuka">
     <meta name="description" content="Toollgate - Fast and secure tollgate payment system by Thando Hlomuka">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Toollgate">
     <title>Toollgate | Fast Toll Payments</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛣️</text></svg>">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#mainApp" class="skip-link">Skip to main content</a>
     <!-- Onboarding/Flash Cards -->
     <div id="onboardingContainer" class="onboarding-container">
         <div class="onboarding-slides">
             <!-- Slide 1 -->
-            <div class="slide active">
+            <div class="slide active" role="region" aria-label="Welcome slide">
                 <div class="slide-content">
-                    <div class="slide-icon">
+                    <div class="slide-icon" aria-hidden="true">
                         <i class="fas fa-road"></i>
                     </div>
                     <h1 class="slide-title">Welcome to <span class="gradient-text">Toollgate</span></h1>
                     <p class="slide-description">Your fastest route through toll payments. Skip the queue, pay with a tap.</p>
                 </div>
-                <div class="slide-indicators">
-                    <span class="indicator active"></span>
-                    <span class="indicator"></span>
-                    <span class="indicator"></span>
+                <div class="slide-indicators" role="tablist" aria-label="Onboarding navigation">
+                    <span class="indicator active" role="tab" aria-selected="true" aria-label="Slide 1 of 3" tabindex="0"></span>
+                    <span class="indicator" role="tab" aria-selected="false" aria-label="Slide 2 of 3" tabindex="0"></span>
+                    <span class="indicator" role="tab" aria-selected="false" aria-label="Slide 3 of 3" tabindex="0"></span>
                 </div>
             </div>
 
             <!-- Slide 2 -->
-            <div class="slide">
+            <div class="slide" role="region" aria-label="Route selection slide">
                 <div class="slide-content">
-                    <div class="slide-icon">
+                    <div class="slide-icon" aria-hidden="true">
                         <i class="fas fa-map-marked-alt"></i>
                     </div>
                     <h2 class="slide-title">Select Your Route</h2>
                     <p class="slide-description">Choose from multiple tollgate locations across the country. Real-time pricing and availability.</p>
                 </div>
-                <div class="slide-indicators">
-                    <span class="indicator"></span>
-                    <span class="indicator active"></span>
-                    <span class="indicator"></span>
+                <div class="slide-indicators" role="tablist" aria-hidden="true">
+                    <span class="indicator" role="tab" aria-selected="false"></span>
+                    <span class="indicator active" role="tab" aria-selected="true"></span>
+                    <span class="indicator" role="tab" aria-selected="false"></span>
                 </div>
             </div>
 
             <!-- Slide 3 -->
-            <div class="slide">
+            <div class="slide" role="region" aria-label="Payment slide">
                 <div class="slide-content">
-                    <div class="slide-icon">
+                    <div class="slide-icon" aria-hidden="true">
                         <i class="fas fa-bolt"></i>
                     </div>
                     <h2 class="slide-title">Pay & Go</h2>
                     <p class="slide-description">Secure payment in seconds. Get your digital receipt and proceed without stopping.</p>
                 </div>
-                <div class="slide-indicators">
-                    <span class="indicator"></span>
-                    <span class="indicator"></span>
-                    <span class="indicator active"></span>
+                <div class="slide-indicators" role="tablist" aria-hidden="true">
+                    <span class="indicator" role="tab" aria-selected="false"></span>
+                    <span class="indicator" role="tab" aria-selected="false"></span>
+                    <span class="indicator active" role="tab" aria-selected="true"></span>
                 </div>
-                <button class="get-started-btn" onclick="completeOnboarding()">
-                    <i class="fas fa-rocket"></i> Get Started
+                <button class="get-started-btn" onclick="completeOnboarding()" aria-label="Get started with Toollgate">
+                    <i class="fas fa-rocket" aria-hidden="true"></i> Get Started
                 </button>
             </div>
         </div>
@@ -79,19 +94,19 @@
     <!-- Main App -->
     <div id="mainApp" class="main-app" style="display: none;">
         <!-- Header -->
-        <header class="app-header">
+        <header class="app-header" role="banner">
             <div class="header-content">
-                <div class="logo">
-                    <i class="fas fa-highway"></i>
+                <div class="logo" aria-label="Toollgate logo">
+                    <i class="fas fa-highway" aria-hidden="true"></i>
                     <span>Toollgate</span>
                 </div>
                 <div class="header-actions">
-                    <button class="history-btn" onclick="showHistory()">
-                        <i class="fas fa-history"></i>
+                    <button class="history-btn" onclick="showHistory()" aria-label="View payment history">
+                        <i class="fas fa-history" aria-hidden="true"></i>
                     </button>
-                    <div class="user-profile" onclick="toggleProfile()">
+                    <div class="user-profile" onclick="toggleProfile()" role="button" tabindex="0" aria-label="User profile" aria-haspopup="true">
                         <div class="avatar">
-                            <i class="fas fa-user"></i>
+                            <i class="fas fa-user" aria-hidden="true"></i>
                         </div>
                     </div>
                 </div>
@@ -99,9 +114,9 @@
         </header>
 
         <!-- Hero Section -->
-        <section class="hero-section">
+        <section class="hero-section" aria-labelledby="hero-title">
             <div class="hero-content">
-                <h1 class="hero-title">Ready to <span class="gradient-text">Roll?</span></h1>
+                <h1 id="hero-title" class="hero-title">Ready to <span class="gradient-text">Roll?</span></h1>
                 <p class="hero-subtitle">Select your tollgate and breeze through in seconds</p>
             </div>
             <div class="hero-visual">
