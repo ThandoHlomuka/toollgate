@@ -237,6 +237,73 @@
             </div>
         </div>
 
+        <!-- Payment Animation Overlay -->
+        <div id="paymentAnimation" class="payment-animation">
+            <div class="animation-overlay"></div>
+            <div class="animation-content">
+                <!-- Scene 1: Vehicle approaching -->
+                <div class="scene scene-1 active">
+                    <div class="tollgate-booth">
+                        <div class="booth-roof"></div>
+                        <div class="booth-body">
+                            <div class="booth-window"></div>
+                            <div class="booth-door"></div>
+                        </div>
+                        <div class="barrier">
+                            <div class="barrier-pole"></div>
+                            <div class="barrier-base"></div>
+                        </div>
+                        <div class="booth-sign">TOLL</div>
+                    </div>
+                    <div class="vehicle" id="animVehicle">
+                        <div class="vehicle-body">
+                            <div class="vehicle-window"></div>
+                        </div>
+                        <div class="wheel wheel-1"></div>
+                        <div class="wheel wheel-2"></div>
+                    </div>
+                    <div class="road"></div>
+                    <div class="payment-terminal">
+                        <div class="terminal-screen"></div>
+                        <div class="terminal-card-slot"></div>
+                    </div>
+                </div>
+
+                <!-- Scene 2: Payment processing -->
+                <div class="scene scene-2">
+                    <div class="payment-card">
+                        <div class="card-chip"></div>
+                        <div class="card-number"></div>
+                        <div class="card-holder"></div>
+                    </div>
+                    <div class="processing-ring">
+                        <div class="ring-segment"></div>
+                        <div class="ring-segment"></div>
+                        <div class="ring-segment"></div>
+                    </div>
+                    <div class="processing-text">Processing Payment...</div>
+                </div>
+
+                <!-- Scene 3: Success -->
+                <div class="scene scene-3">
+                    <div class="success-check">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="receipt-fly">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="barrier barrier-open">
+                        <div class="barrier-pole"></div>
+                        <div class="barrier-base"></div>
+                    </div>
+                    <div class="success-text">Payment Approved!</div>
+                </div>
+            </div>
+            <div class="animation-progress">
+                <div class="progress-bar" id="animProgress"></div>
+            </div>
+        </div>
+
         <!-- Success Modal -->
         <div id="successModal" class="success-modal">
             <div class="modal-overlay"></div>

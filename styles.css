@@ -791,6 +791,466 @@ body {
     box-shadow: 0 15px 50px rgba(99, 102, 241, 0.5);
 }
 
+/* ==================== PAYMENT ANIMATION ==================== */
+.payment-animation {
+    position: fixed;
+    inset: 0;
+    z-index: 7000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.payment-animation.active {
+    display: flex;
+}
+
+.animation-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.animation-content {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    height: 400px;
+    z-index: 1;
+}
+
+/* Scene Management */
+.scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.5s;
+    pointer-events: none;
+}
+
+.scene.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: all;
+}
+
+/* Scene 1: Tollgate Booth */
+.scene-1 {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+.tollgate-booth {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px;
+    height: 180px;
+}
+
+.booth-roof {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background: var(--gradient-primary);
+    border-radius: 10px 10px 0 0;
+    animation: roofGlow 2s ease-in-out infinite;
+}
+
+@keyframes roofGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+    50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.8); }
+}
+
+.booth-body {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    width: 100%;
+    height: 140px;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border-radius: 0 0 10px 10px;
+    border: 2px solid rgba(99, 102, 241, 0.3);
+}
+
+.booth-window {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(6, 182, 212, 0.3));
+    border: 2px solid rgba(99, 102, 241, 0.5);
+    border-radius: 5px;
+}
+
+.booth-door {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 60px;
+    background: #475569;
+    border-radius: 5px 5px 0 0;
+}
+
+.booth-sign {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gradient-primary);
+    padding: 5px 15px;
+    border-radius: 5px;
+    font-weight: 900;
+    font-size: 0.9rem;
+    color: white;
+    animation: signPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes signPulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.1); }
+}
+
+/* Barrier */
+.barrier {
+    position: absolute;
+    right: -80px;
+    top: 80px;
+}
+
+.barrier-pole {
+    width: 100px;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, #ef4444 0px, #ef4444 20px, white 20px, white 40px);
+    border-radius: 4px;
+    transform-origin: left center;
+    transition: transform 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.barrier-open .barrier-pole {
+    transform: rotate(-70deg);
+}
+
+.barrier-base {
+    width: 30px;
+    height: 40px;
+    background: #475569;
+    border-radius: 5px;
+}
+
+/* Vehicle */
+.vehicle {
+    position: absolute;
+    left: -100px;
+    bottom: 60px;
+    width: 80px;
+    height: 50px;
+    animation: vehicleApproach 3s ease-in-out forwards;
+}
+
+@keyframes vehicleApproach {
+    0% { left: -100px; }
+    40% { left: calc(50% - 100px); }
+    50% { left: calc(50% - 100px); }
+    70% { left: calc(50% + 80px); }
+    100% { left: calc(50% + 80px); }
+}
+
+.vehicle-body {
+    width: 100%;
+    height: 35px;
+    background: var(--gradient-primary);
+    border-radius: 10px 15px 5px 5px;
+    position: relative;
+}
+
+.vehicle-window {
+    position: absolute;
+    top: 5px;
+    left: 15px;
+    width: 25px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+}
+
+.wheel {
+    position: absolute;
+    bottom: -8px;
+    width: 16px;
+    height: 16px;
+    background: #1e293b;
+    border: 3px solid #475569;
+    border-radius: 50%;
+    animation: wheelSpin 0.5s linear infinite;
+}
+
+.wheel-1 { left: 10px; }
+.wheel-2 { right: 10px; }
+
+@keyframes wheelSpin {
+    to { transform: rotate(360deg); }
+}
+
+.road {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: #334155;
+    border-top: 3px dashed rgba(255, 255, 255, 0.3);
+}
+
+.payment-terminal {
+    position: absolute;
+    right: 20px;
+    bottom: 80px;
+    width: 40px;
+    height: 60px;
+    background: linear-gradient(135deg, #475569, #334155);
+    border-radius: 5px;
+    border: 2px solid rgba(99, 102, 241, 0.5);
+    opacity: 0;
+    animation: terminalAppear 0.5s 1.5s forwards;
+}
+
+@keyframes terminalAppear {
+    to { opacity: 1; }
+}
+
+.terminal-screen {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 30px;
+    height: 20px;
+    background: rgba(99, 102, 241, 0.3);
+    border-radius: 3px;
+}
+
+.terminal-card-slot {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 4px;
+    background: #1e293b;
+    border-radius: 2px;
+}
+
+/* Scene 2: Payment Processing */
+.scene-2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-radius: var(--radius-xl);
+}
+
+.payment-card {
+    width: 200px;
+    height: 120px;
+    background: var(--gradient-primary);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 2rem;
+    animation: cardFloat 2s ease-in-out infinite;
+    box-shadow: 0 20px 60px rgba(99, 102, 241, 0.4);
+}
+
+@keyframes cardFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+.card-chip {
+    width: 40px;
+    height: 30px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+.card-number {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.card-holder {
+    height: 6px;
+    width: 60%;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+.processing-ring {
+    width: 80px;
+    height: 80px;
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.ring-segment {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 4px solid transparent;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: ringRotate 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+}
+
+.ring-segment:nth-child(2) {
+    animation-delay: 0.2s;
+    border-top-color: var(--secondary);
+}
+
+.ring-segment:nth-child(3) {
+    animation-delay: 0.4s;
+    border-top-color: var(--accent);
+}
+
+@keyframes ringRotate {
+    to { transform: rotate(360deg); }
+}
+
+.processing-text {
+    font-size: 1.2rem;
+    color: var(--gray);
+    animation: textPulse 1s ease-in-out infinite;
+}
+
+@keyframes textPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* Scene 3: Success */
+.scene-3 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(99, 102, 241, 0.2));
+    border-radius: var(--radius-xl);
+}
+
+.success-check {
+    width: 100px;
+    height: 100px;
+    background: var(--success);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: white;
+    margin-bottom: 2rem;
+    animation: checkPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes checkPop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.receipt-fly {
+    position: absolute;
+    font-size: 3rem;
+    color: var(--primary-light);
+    animation: receiptFly 1.5s ease-out forwards;
+}
+
+@keyframes receiptFly {
+    0% { 
+        opacity: 0;
+        transform: translateY(50px) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% { 
+        opacity: 0;
+        transform: translateY(-100px) rotate(360deg);
+    }
+}
+
+.success-text {
+    font-size: 1.8rem;
+    font-weight: 900;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: textSlideIn 0.5s 0.3s forwards;
+    opacity: 0;
+}
+
+@keyframes textSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Progress Bar */
+.animation-progress {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--gradient-primary);
+    width: 0%;
+    transition: width 0.3s;
+    border-radius: 10px;
+}
+
+/* Responsive Animation */
+@media (max-width: 768px) {
+    .animation-content {
+        height: 300px;
+    }
+    
+    .tollgate-booth {
+        transform: translate(-50%, -50%) scale(0.7);
+    }
+    
+    .vehicle {
+        width: 60px;
+        height: 40px;
+    }
+}
+
 /* Success Modal */
 .success-modal {
     position: fixed;

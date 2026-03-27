@@ -261,6 +261,58 @@ function updatePaymentSummary() {
 
 // ==================== PAYMENT PROCESSING ====================
 function processPayment() {
+    // Close payment modal
+    closePaymentModal();
+    
+    // Show payment animation
+    showPaymentAnimation();
+}
+
+function showPaymentAnimation() {
+    const animation = document.getElementById('paymentAnimation');
+    const progressBar = document.getElementById('animProgress');
+    const scenes = document.querySelectorAll('.scene');
+    
+    animation.classList.add('active');
+    
+    // Scene 1: Vehicle approaching (0-40%)
+    scenes[0].classList.add('active');
+    progressBar.style.width = '33%';
+    
+    // Scene 2: Payment processing (1.5s - 66%)
+    setTimeout(() => {
+        scenes[0].classList.remove('active');
+        scenes[1].classList.add('active');
+        progressBar.style.width = '66%';
+    }, 1500);
+    
+    // Scene 3: Success (3s - 100%)
+    setTimeout(() => {
+        scenes[1].classList.remove('active');
+        scenes[2].classList.add('active');
+        progressBar.style.width = '100%';
+        
+        // Open barrier
+        setTimeout(() => {
+            document.querySelector('.barrier').classList.add('barrier-open');
+        }, 500);
+    }, 3000);
+    
+    // Show success modal after animation completes
+    setTimeout(() => {
+        animation.classList.remove('active');
+        
+        // Reset scenes for next time
+        scenes.forEach(scene => scene.classList.remove('active'));
+        document.querySelector('.barrier').classList.remove('barrier-open');
+        progressBar.style.width = '0%';
+        
+        // Show success modal with receipt
+        showSuccessWithReceipt();
+    }, 4500);
+}
+
+function showSuccessWithReceipt() {
     const vehicleMultiplier = vehiclePrices[selectedVehicle];
     const tollFee = selectedTollgate.basePrice * vehicleMultiplier;
     const total = tollFee + serviceFee;
@@ -284,18 +336,14 @@ function processPayment() {
     // Update stats
     updateStats();
     
-    // Show success
-    showSuccess(payment);
-}
-
-function showSuccess(payment) {
-    closePaymentModal();
-    
+    // Show success modal
     document.getElementById('successMessage').textContent = `${payment.tollgate} pass is ready`;
     document.getElementById('receiptDetails').innerHTML = `
         <div><strong>Receipt:</strong> ${payment.receiptNumber}</div>
         <div><strong>Tollgate:</strong> ${payment.tollgate}</div>
+        <div><strong>Location:</strong> ${payment.location}</div>
         <div><strong>Vehicle:</strong> ${payment.vehicle.charAt(0).toUpperCase() + payment.vehicle.slice(1)}</div>
+        <div><strong>Payment Method:</strong> ${payment.method.charAt(0).toUpperCase() + payment.method.slice(1)}</div>
         <div><strong>Amount:</strong> R${payment.amount.toFixed(2)}</div>
         <div><strong>Date:</strong> ${new Date(payment.date).toLocaleString()}</div>
     `;
