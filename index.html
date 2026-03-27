@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Thando Hlomuka">
+    <meta name="description" content="Toollgate - Fast and secure tollgate payment system by Thando Hlomuka">
+    <title>Toollgate | Fast Toll Payments</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Onboarding/Flash Cards -->
+    <div id="onboardingContainer" class="onboarding-container">
+        <div class="onboarding-slides">
+            <!-- Slide 1 -->
+            <div class="slide active">
+                <div class="slide-content">
+                    <div class="slide-icon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <h1 class="slide-title">Welcome to <span class="gradient-text">Toollgate</span></h1>
+                    <p class="slide-description">Your fastest route through toll payments. Skip the queue, pay with a tap.</p>
+                </div>
+                <div class="slide-indicators">
+                    <span class="indicator active"></span>
+                    <span class="indicator"></span>
+                    <span class="indicator"></span>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="slide">
+                <div class="slide-content">
+                    <div class="slide-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h2 class="slide-title">Select Your Route</h2>
+                    <p class="slide-description">Choose from multiple tollgate locations across the country. Real-time pricing and availability.</p>
+                </div>
+                <div class="slide-indicators">
+                    <span class="indicator"></span>
+                    <span class="indicator active"></span>
+                    <span class="indicator"></span>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="slide">
+                <div class="slide-content">
+                    <div class="slide-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h2 class="slide-title">Pay & Go</h2>
+                    <p class="slide-description">Secure payment in seconds. Get your digital receipt and proceed without stopping.</p>
+                </div>
+                <div class="slide-indicators">
+                    <span class="indicator"></span>
+                    <span class="indicator"></span>
+                    <span class="indicator active"></span>
+                </div>
+                <button class="get-started-btn" onclick="completeOnboarding()">
+                    <i class="fas fa-rocket"></i> Get Started
+                </button>
+            </div>
+        </div>
+
+        <div class="onboarding-nav">
+            <button class="nav-btn prev" onclick="prevSlide()">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn next" onclick="nextSlide()">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-highway"></i>
+                    <span>Toollgate</span>
+                </div>
+                <div class="header-actions">
+                    <button class="history-btn" onclick="showHistory()">
+                        <i class="fas fa-history"></i>
+                    </button>
+                    <div class="user-profile" onclick="toggleProfile()">
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">Ready to <span class="gradient-text">Roll?</span></h1>
+                <p class="hero-subtitle">Select your tollgate and breeze through in seconds</p>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Stats -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalTrips">0</h3>
+                        <p>Total Trips</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalSpent">R0</h3>
+                        <p>Total Spent</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tollgate Selection -->
+        <section class="tollgates-section">
+            <div class="section-header">
+                <h2><i class="fas fa-map-marker-alt"></i> Select Tollgate</h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search tollgate..." onkeyup="searchTollgates()">
+                </div>
+            </div>
+
+            <div class="tollgates-grid" id="tollgatesGrid">
+                <!-- Tollgates loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Payment Modal -->
+        <div id="paymentModal" class="payment-modal">
+            <div class="modal-overlay" onclick="closePaymentModal()"></div>
+            <div class="modal-content">
+                <button class="modal-close" onclick="closePaymentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <div class="payment-header">
+                    <div class="tollgate-icon" id="modalTollgateIcon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <h2 id="modalTollgateName">Tollgate Name</h2>
+                    <p id="modalTollgateLocation">Location</p>
+                </div>
+
+                <div class="vehicle-selection">
+                    <h3>Select Vehicle Type</h3>
+                    <div class="vehicle-options">
+                        <div class="vehicle-option active" data-type="motorcycle" data-price="0">
+                            <i class="fas fa-motorcycle"></i>
+                            <span>Motorcycle</span>
+                            <span class="price">Free</span>
+                        </div>
+                        <div class="vehicle-option" data-type="car" data-price="10">
+                            <i class="fas fa-car"></i>
+                            <span>Car</span>
+                            <span class="price">R10</span>
+                        </div>
+                        <div class="vehicle-option" data-type="truck" data-price="25">
+                            <i class="fas fa-truck"></i>
+                            <span>Truck</span>
+                            <span class="price">R25</span>
+                        </div>
+                        <div class="vehicle-option" data-type="bus" data-price="20">
+                            <i class="fas fa-bus"></i>
+                            <span>Bus</span>
+                            <span class="price">R20</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-summary">
+                    <div class="summary-row">
+                        <span>Toll Fee</span>
+                        <span id="tollFee">R10.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Service Fee</span>
+                        <span>R1.50</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span id="totalAmount">R11.50</span>
+                    </div>
+                </div>
+
+                <div class="payment-methods">
+                    <h3>Payment Method</h3>
+                    <div class="method-options">
+                        <div class="method-option active" data-method="card">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Card</span>
+                        </div>
+                        <div class="method-option" data-method="wallet">
+                            <i class="fas fa-wallet"></i>
+                            <span>Wallet</span>
+                        </div>
+                        <div class="method-option" data-method="eft">
+                            <i class="fas fa-university"></i>
+                            <span>EFT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="pay-btn" onclick="processPayment()">
+                    <i class="fas fa-lock"></i> Pay Now - <span id="payAmount">R11.50</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="success-modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content success-content">
+                <div class="success-animation">
+                    <div class="checkmark">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <h2>Payment Successful!</h2>
+                <p id="successMessage">Your tollgate pass is ready</p>
+                
+                <div class="receipt-preview">
+                    <div class="receipt-header">
+                        <i class="fas fa-receipt"></i>
+                        <span>Digital Receipt</span>
+                    </div>
+                    <div class="receipt-details" id="receiptDetails">
+                        <!-- Receipt loaded dynamically -->
+                    </div>
+                </div>
+
+                <div class="success-actions">
+                    <button class="download-btn" onclick="downloadReceipt()">
+                        <i class="fas fa-download"></i> Download Receipt
+                    </button>
+                    <button class="continue-btn" onclick="closeSuccessModal()">
+                        <i class="fas fa-arrow-right"></i> Continue Journey
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Modal -->
+        <div id="historyModal" class="history-modal">
+            <div class="modal-overlay" onclick="closeHistory()"></div>
+            <div class="modal-content history-content">
+                <button class="modal-close" onclick="closeHistory()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2><i class="fas fa-history"></i> Payment History</h2>
+                <div class="history-list" id="historyList">
+                    <!-- History loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>Made with <i class="fas fa-heart"></i> by <strong>Thando Hlomuka</strong> &copy; 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+// ==================== TOLLGATE DATA ====================
+const tollgates = [
+    {
+        id: 1,
+        name: "N1 Pretoria Toll",
+        location: "Pretoria, Gauteng",
+        icon: "🛣️",
+        distance: "12 km",
+        waitTime: "2 min",
+        basePrice: 10,
+        status: "open"
+    },
+    {
+        id: 2,
+        name: "N3 Heidelberg",
+        location: "Heidelberg, Gauteng",
+        icon: "🚗",
+        distance: "45 km",
+        waitTime: "5 min",
+        basePrice: 15,
+        status: "open"
+    },
+    {
+        id: 3,
+        name: "N12 Witbank",
+        location: "Witbank, Mpumalanga",
+        icon: "🏔️",
+        distance: "78 km",
+        waitTime: "3 min",
+        basePrice: 12,
+        status: "open"
+    },
+    {
+        id: 4,
+        name: "N2 King Shaka",
+        location: "Durban, KZN",
+        icon: "🌊",
+        distance: "23 km",
+        waitTime: "1 min",
+        basePrice: 8,
+        status: "open"
+    },
+    {
+        id: 5,
+        name: "N1 Bloemfontein",
+        location: "Bloemfontein, Free State",
+        icon: "🌾",
+        distance: "156 km",
+        waitTime: "4 min",
+        basePrice: 18,
+        status: "open"
+    },
+    {
+        id: 6,
+        name: "N4 Rustenburg",
+        location: "Rustenburg, North West",
+        icon: "⛰️",
+        distance: "89 km",
+        waitTime: "6 min",
+        basePrice: 14,
+        status: "busy"
+    },
+    {
+        id: 7,
+        name: "N7 Cape Town",
+        location: "Cape Town, Western Cape",
+        icon: "🏖️",
+        distance: "34 km",
+        waitTime: "2 min",
+        basePrice: 10,
+        status: "open"
+    },
+    {
+        id: 8,
+        name: "N9 George",
+        location: "George, Western Cape",
+        icon: "🌲",
+        distance: "67 km",
+        waitTime: "3 min",
+        basePrice: 13,
+        status: "open"
+    }
+];
+
+// ==================== STATE ====================
+let currentSlide = 0;
+let selectedTollgate = null;
+let selectedVehicle = 'car';
+let selectedMethod = 'card';
+let vehiclePrices = {
+    motorcycle: 0,
+    car: 1,
+    truck: 2.5,
+    bus: 2
+};
+let serviceFee = 1.50;
+let paymentHistory = [];
+
+// ==================== ONBOARDING ====================
+document.addEventListener('DOMContentLoaded', () => {
+    checkOnboarding();
+    loadStats();
+    loadHistory();
+});
+
+function checkOnboarding() {
+    const hasSeenOnboarding = localStorage.getItem('toollgateOnboarding');
+    
+    if (hasSeenOnboarding === 'true') {
+        document.getElementById('onboardingContainer').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+    } else {
+        document.getElementById('onboardingContainer').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+    }
+    
+    renderTollgates();
+}
+
+function nextSlide() {
+    const slides = document.querySelectorAll('.slide');
+    slides[currentSlide].classList.remove('active');
+    
+    currentSlide = (currentSlide + 1) % slides.length;
+    
+    slides[currentSlide].classList.add('active');
+    updateIndicators();
+}
+
+function prevSlide() {
+    const slides = document.querySelectorAll('.slide');
+    slides[currentSlide].classList.remove('active');
+    
+    currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+    
+    slides[currentSlide].classList.add('active');
+    updateIndicators();
+}
+
+function updateIndicators() {
+    const indicators = document.querySelectorAll('.indicator');
+    indicators.forEach((ind, index) => {
+        ind.classList.toggle('active', index === currentSlide);
+    });
+}
+
+function completeOnboarding() {
+    localStorage.setItem('toollgateOnboarding', 'true');
+    
+    document.getElementById('onboardingContainer').style.opacity = '0';
+    document.getElementById('onboardingContainer').style.transition = 'opacity 0.5s';
+    
+    setTimeout(() => {
+        document.getElementById('onboardingContainer').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('mainApp').style.opacity = '0';
+        document.getElementById('mainApp').style.transition = 'opacity 0.5s';
+        
+        setTimeout(() => {
+            document.getElementById('mainApp').style.opacity = '1';
+        }, 50);
+    }, 500);
+}
+
+// ==================== TOLLGATES ====================
+function renderTollgates(filter = '') {
+    const grid = document.getElementById('tollgatesGrid');
+    const filtered = tollgates.filter(t => 
+        t.name.toLowerCase().includes(filter.toLowerCase()) ||
+        t.location.toLowerCase().includes(filter.toLowerCase())
+    );
+    
+    grid.innerHTML = filtered.map(tollgate => `
+        <div class="tollgate-card" onclick="openPaymentModal(${tollgate.id})">
+            <div class="tollgate-header">
+                <div class="tollgate-icon">${tollgate.icon}</div>
+                <div class="tollgate-info">
+                    <h3>${tollgate.name}</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> ${tollgate.location}</p>
+                </div>
+            </div>
+            
+            <div class="tollgate-details">
+                <div class="detail-item">
+                    <i class="fas fa-route"></i>
+                    <span>Distance</span>
+                    <strong>${tollgate.distance}</strong>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Wait Time</span>
+                    <strong>${tollgate.waitTime}</strong>
+                </div>
+            </div>
+            
+            <div class="tollgate-footer">
+                <div class="tollgate-price">
+                    <span>From</span> R${tollgate.basePrice}
+                </div>
+                <button class="select-btn">
+                    Select <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function searchTollgates() {
+    const query = document.getElementById('searchInput').value;
+    renderTollgates(query);
+}
+
+// ==================== PAYMENT MODAL ====================
+function openPaymentModal(tollgateId) {
+    selectedTollgate = tollgates.find(t => t.id === tollgateId);
+    
+    document.getElementById('modalTollgateName').textContent = selectedTollgate.name;
+    document.getElementById('modalTollgateLocation').textContent = selectedTollgate.location;
+    document.getElementById('modalTollgateIcon').innerHTML = selectedTollgate.icon;
+    
+    updatePaymentSummary();
+    
+    document.getElementById('paymentModal').classList.add('active');
+}
+
+function closePaymentModal() {
+    document.getElementById('paymentModal').classList.remove('active');
+    selectedTollgate = null;
+}
+
+// Vehicle Selection
+document.querySelectorAll('.vehicle-option').forEach(option => {
+    option.addEventListener('click', () => {
+        document.querySelectorAll('.vehicle-option').forEach(o => o.classList.remove('active'));
+        option.classList.add('active');
+        selectedVehicle = option.dataset.type;
+        updatePaymentSummary();
+    });
+});
+
+// Payment Method Selection
+document.querySelectorAll('.method-option').forEach(option => {
+    option.addEventListener('click', () => {
+        document.querySelectorAll('.method-option').forEach(o => o.classList.remove('active'));
+        option.classList.add('active');
+        selectedMethod = option.dataset.method;
+    });
+});
+
+function updatePaymentSummary() {
+    if (!selectedTollgate) return;
+    
+    const vehicleMultiplier = vehiclePrices[selectedVehicle];
+    const tollFee = selectedTollgate.basePrice * vehicleMultiplier;
+    const total = tollFee + serviceFee;
+    
+    document.getElementById('tollFee').textContent = `R${tollFee.toFixed(2)}`;
+    document.getElementById('totalAmount').textContent = `R${total.toFixed(2)}`;
+    document.getElementById('payAmount').textContent = `R${total.toFixed(2)}`;
+}
+
+// ==================== PAYMENT PROCESSING ====================
+function processPayment() {
+    const vehicleMultiplier = vehiclePrices[selectedVehicle];
+    const tollFee = selectedTollgate.basePrice * vehicleMultiplier;
+    const total = tollFee + serviceFee;
+    
+    // Create payment record
+    const payment = {
+        id: Date.now(),
+        tollgate: selectedTollgate.name,
+        location: selectedTollgate.location,
+        vehicle: selectedVehicle,
+        method: selectedMethod,
+        amount: total,
+        date: new Date().toISOString(),
+        receiptNumber: 'TOL-' + Date.now()
+    };
+    
+    // Save to history
+    paymentHistory.unshift(payment);
+    localStorage.setItem('toollgateHistory', JSON.stringify(paymentHistory));
+    
+    // Update stats
+    updateStats();
+    
+    // Show success
+    showSuccess(payment);
+}
+
+function showSuccess(payment) {
+    closePaymentModal();
+    
+    document.getElementById('successMessage').textContent = `${payment.tollgate} pass is ready`;
+    document.getElementById('receiptDetails').innerHTML = `
+        <div><strong>Receipt:</strong> ${payment.receiptNumber}</div>
+        <div><strong>Tollgate:</strong> ${payment.tollgate}</div>
+        <div><strong>Vehicle:</strong> ${payment.vehicle.charAt(0).toUpperCase() + payment.vehicle.slice(1)}</div>
+        <div><strong>Amount:</strong> R${payment.amount.toFixed(2)}</div>
+        <div><strong>Date:</strong> ${new Date(payment.date).toLocaleString()}</div>
+    `;
+    
+    document.getElementById('successModal').classList.add('active');
+}
+
+function closeSuccessModal() {
+    document.getElementById('successModal').classList.remove('active');
+}
+
+function downloadReceipt() {
+    const payment = paymentHistory[0];
+    const receiptContent = `
+=====================================
+         TOOLLGATE RECEIPT
+=====================================
+
+Receipt Number: ${payment.receiptNumber}
+Tollgate: ${payment.tollgate}
+Location: ${payment.location}
+Vehicle Type: ${payment.vehicle.charAt(0).toUpperCase() + payment.vehicle.slice(1)}
+Payment Method: ${payment.method.charAt(0).toUpperCase() + payment.method.slice(1)}
+
+-------------------------------------
+Amount Paid: R${payment.amount.toFixed(2)}
+-------------------------------------
+
+Date: ${new Date(payment.date).toLocaleString()}
+
+=====================================
+    Thank you for using Toollgate!
+         Safe travels! 🛣️
+=====================================
+    `;
+    
+    const blob = new Blob([receiptContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Toollgate-Receipt-${payment.receiptNumber}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ==================== HISTORY ====================
+function showHistory() {
+    const list = document.getElementById('historyList');
+    
+    if (paymentHistory.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">No payment history yet</p>';
+    } else {
+        list.innerHTML = paymentHistory.map(payment => `
+            <div class="history-item">
+                <div class="history-item-info">
+                    <h4>${payment.tollgate}</h4>
+                    <p>${new Date(payment.date).toLocaleDateString()} • ${payment.vehicle}</p>
+                </div>
+                <div class="history-item-amount">R${payment.amount.toFixed(2)}</div>
+            </div>
+        `).join('');
+    }
+    
+    document.getElementById('historyModal').classList.add('active');
+}
+
+function closeHistory() {
+    document.getElementById('historyModal').classList.remove('active');
+}
+
+function loadHistory() {
+    const saved = localStorage.getItem('toollgateHistory');
+    if (saved) {
+        paymentHistory = JSON.parse(saved);
+    }
+}
+
+// ==================== STATS ====================
+function loadStats() {
+    const savedStats = localStorage.getItem('toollgateStats');
+    if (savedStats) {
+        const stats = JSON.parse(savedStats);
+        document.getElementById('totalTrips').textContent = stats.trips || 0;
+        document.getElementById('totalSpent').textContent = `R${stats.spent || 0}`;
+    }
+}
+
+function updateStats() {
+    const trips = paymentHistory.length;
+    const spent = paymentHistory.reduce((sum, p) => sum + p.amount, 0);
+    
+    localStorage.setItem('toollgateStats', JSON.stringify({ trips, spent }));
+    
+    document.getElementById('totalTrips').textContent = trips;
+    document.getElementById('totalSpent').textContent = `R${spent.toFixed(2)}`;
+}
+
+// Toggle Profile
+function toggleProfile() {
+    alert('Profile features coming soon! 🚀');
+}
