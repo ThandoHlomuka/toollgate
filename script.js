@@ -274,20 +274,27 @@ function updatePaymentSummary() {
 
 // ==================== PAYMENT PROCESSING ====================
 function processPayment() {
+    // Store tollgate and selection data before closing modal
+    const tollgateData = {
+        tollgate: selectedTollgate,
+        vehicle: selectedVehicle,
+        method: selectedMethod
+    };
+    
     // Close payment modal
     closePaymentModal();
-    
-    // Show payment animation
-    showPaymentAnimation();
+
+    // Show payment animation with stored data
+    showPaymentAnimation(tollgateData);
 }
 
-function showPaymentAnimation() {
+function showPaymentAnimation(tollgateData) {
     const animation = document.getElementById('paymentAnimation');
     const progressBar = document.getElementById('animProgress');
     const scenes = document.querySelectorAll('.scene');
-    
+
     animation.classList.add('active');
-    
+
     // Scene 1: Vehicle approaching (0-40%)
     scenes[0].classList.add('active');
     progressBar.style.width = '33%';
@@ -311,32 +318,33 @@ function showPaymentAnimation() {
         }, 500);
     }, 3000);
 
-    // Show success modal with receipt after animation completes
+    // Show success modal with receipt after animation completes (4.5s)
     setTimeout(() => {
         animation.classList.remove('active');
 
         // Reset scenes for next time
         scenes.forEach(scene => scene.classList.remove('active'));
-        document.querySelector('.barrier').classList.remove('barrier-open');
+        const barrier = document.querySelector('.barrier');
+        if (barrier) barrier.classList.remove('barrier-open');
         progressBar.style.width = '0%';
 
-        // Show success modal with receipt
-        showSuccessWithReceipt();
+        // Show success modal with receipt using stored data
+        showSuccessWithReceipt(tollgateData);
     }, 4500);
 }
 
-function showSuccessWithReceipt() {
-    const vehicleMultiplier = vehiclePrices[selectedVehicle];
-    const tollFee = selectedTollgate.basePrice * vehicleMultiplier;
+function showSuccessWithReceipt(tollgateData) {
+    const vehicleMultiplier = vehiclePrices[tollgateData.vehicle];
+    const tollFee = tollgateData.tollgate.basePrice * vehicleMultiplier;
     const total = tollFee + serviceFee;
 
     // Create payment record
     const payment = {
         id: Date.now(),
-        tollgate: selectedTollgate.name,
-        location: selectedTollgate.location,
-        vehicle: selectedVehicle,
-        method: selectedMethod,
+        tollgate: tollgateData.tollgate.name,
+        location: tollgateData.tollgate.location,
+        vehicle: tollgateData.vehicle,
+        method: tollgateData.method,
         amount: total,
         date: new Date().toISOString(),
         receiptNumber: 'TOL-' + Date.now()
@@ -350,53 +358,68 @@ function showSuccessWithReceipt() {
     updateStats();
 
     // Show success modal with enhanced receipt
-    document.getElementById('successMessage').innerHTML = `
-        <i class="fas fa-check-circle" style="color: var(--success); font-size: 1.5rem; margin-right: 0.5rem;"></i>
-        ${payment.tollgate} pass is ready!
-    `;
-    
-    document.getElementById('receiptDetails').innerHTML = `
-        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 2px dashed rgba(255,255,255,0.2);">
-            <i class="fas fa-receipt" style="color: var(--primary-light); font-size: 1.5rem;"></i>
-            <div>
-                <div style="font-size: 0.85rem; color: var(--gray);">Receipt Number</div>
-                <div style="font-weight: 700; color: var(--light);">${payment.receiptNumber}</div>
-            </div>
-        </div>
-        <div style="display: grid; gap: 0.8rem;">
-            <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--gray);"><i class="fas fa-road" aria-hidden="true"></i> Tollgate</span>
-                <span style="color: var(--light); font-weight: 600;">${payment.tollgate}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--gray);"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Location</span>
-                <span style="color: var(--light); font-weight: 600;">${payment.location}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--gray);"><i class="fas fa-car" aria-hidden="true"></i> Vehicle</span>
-                <span style="color: var(--light); font-weight: 600;">${payment.vehicle.charAt(0).toUpperCase() + payment.vehicle.slice(1)}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--gray);"><i class="fas fa-credit-card" aria-hidden="true"></i> Payment Method</span>
-                <span style="color: var(--light); font-weight: 600;">${payment.method.charAt(0).toUpperCase() + payment.method.slice(1)}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding-top: 0.8rem; border-top: 2px solid rgba(255,255,255,0.1);">
-                <span style="color: var(--light); font-weight: 700;"><i class="fas fa-tag" aria-hidden="true"></i> Total Paid</span>
-                <span style="color: var(--success); font-weight: 900; font-size: 1.3rem;">R${payment.amount.toFixed(2)}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding-top: 0.8rem; border-top: 1px dashed rgba(255,255,255,0.1);">
-                <span style="color: var(--gray); font-size: 0.9rem;"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Date</span>
-                <span style="color: var(--gray); font-size: 0.9rem;">${new Date(payment.date).toLocaleString('en-ZA')}</span>
-            </div>
-        </div>
-    `;
-
-    // Add animation class for smooth entrance
+    const successMessage = document.getElementById('successMessage');
+    const receiptDetails = document.getElementById('receiptDetails');
     const successModal = document.getElementById('successModal');
-    successModal.classList.add('active');
     
-    // Add entrance animation
-    successModal.querySelector('.modal-content').style.animation = 'slideUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+    if (successMessage && receiptDetails && successModal) {
+        successMessage.innerHTML = `
+            <i class="fas fa-check-circle" style="color: var(--success); font-size: 1.5rem; margin-right: 0.5rem;"></i>
+            ${payment.tollgate} pass is ready!
+        `;
+        
+        receiptDetails.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 2px dashed rgba(255,255,255,0.2);">
+                <i class="fas fa-receipt" style="color: var(--primary-light); font-size: 1.5rem;"></i>
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--gray);">Receipt Number</div>
+                    <div style="font-weight: 700; color: var(--light);">${payment.receiptNumber}</div>
+                </div>
+            </div>
+            <div style="display: grid; gap: 0.8rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray);"><i class="fas fa-road" aria-hidden="true"></i> Tollgate</span>
+                    <span style="color: var(--light); font-weight: 600;">${payment.tollgate}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray);"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Location</span>
+                    <span style="color: var(--light); font-weight: 600;">${payment.location}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray);"><i class="fas fa-car" aria-hidden="true"></i> Vehicle</span>
+                    <span style="color: var(--light); font-weight: 600;">${payment.vehicle.charAt(0).toUpperCase() + payment.vehicle.slice(1)}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--gray);"><i class="fas fa-credit-card" aria-hidden="true"></i> Payment Method</span>
+                    <span style="color: var(--light); font-weight: 600;">${payment.method.charAt(0).toUpperCase() + payment.method.slice(1)}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 0.8rem; border-top: 2px solid rgba(255,255,255,0.1);">
+                    <span style="color: var(--light); font-weight: 700;"><i class="fas fa-tag" aria-hidden="true"></i> Total Paid</span>
+                    <span style="color: var(--success); font-weight: 900; font-size: 1.3rem;">R${total.toFixed(2)}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 0.8rem; border-top: 1px dashed rgba(255,255,255,0.1);">
+                    <span style="color: var(--gray); font-size: 0.9rem;"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Date</span>
+                    <span style="color: var(--gray); font-size: 0.9rem;">${new Date(payment.date).toLocaleString('en-ZA')}</span>
+                </div>
+            </div>
+        `;
+
+        // Show modal with smooth animation
+        successModal.classList.add('active');
+        successModal.style.display = 'flex';
+        successModal.style.alignItems = 'center';
+        successModal.style.justifyContent = 'center';
+        
+        // Add entrance animation
+        const modalContent = successModal.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.style.animation = 'slideUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+        }
+        
+        console.log('✓ Receipt modal displayed for:', payment.tollgate);
+    } else {
+        console.error('✗ Receipt modal elements not found!');
+    }
 }
 
 function closeSuccessModal() {
