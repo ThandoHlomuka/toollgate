@@ -1,9 +1,31 @@
-// Service Worker Registration
+// Service Worker Registration with Auto-Update
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
       .then((registration) => {
         console.log('✓ ServiceWorker registered:', registration.scope);
+        
+        // Check for updates periodically
+        setInterval(() => {
+          registration.update().then(() => {
+            console.log('[Service Worker] Checking for updates...');
+          });
+        }, 60000); // Check every minute
+        
+        // Listen for updates
+        registration.addEventListener('updatefound', () => {
+          const newWorker = registration.installing;
+          console.log('[Service Worker] New version found!');
+          
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // New service worker installed, ask user to reload
+              if (confirm('🔄 New version available! Reload to get the latest features?')) {
+                window.location.reload();
+              }
+            }
+          });
+        });
       })
       .catch((error) => {
         console.log('✗ ServiceWorker registration failed:', error);
