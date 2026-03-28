@@ -101,6 +101,9 @@
                     <span>Toollgate</span>
                 </div>
                 <div class="header-actions">
+                    <button class="history-btn" onclick="showReceipts()" aria-label="View receipts">
+                        <i class="fas fa-receipt" aria-hidden="true"></i>
+                    </button>
                     <button class="history-btn" onclick="showHistory()" aria-label="View payment history">
                         <i class="fas fa-history" aria-hidden="true"></i>
                     </button>
@@ -348,6 +351,21 @@
                     <button class="continue-btn" onclick="closeSuccessModal()">
                         <i class="fas fa-arrow-right"></i> Continue Journey
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipts Modal -->
+        <div id="receiptsModal" class="history-modal">
+            <div class="modal-overlay" onclick="closeReceipts()"></div>
+            <div class="modal-content history-content">
+                <button class="modal-close" onclick="closeReceipts()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2><i class="fas fa-receipt"></i> My Receipts</h2>
+                <p style="color: var(--gray); margin-bottom: 1.5rem;">Download your tollgate payment receipts</p>
+                <div class="receipts-list" id="receiptsList">
+                    <!-- Receipts loaded dynamically -->
                 </div>
             </div>
         </div>

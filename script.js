@@ -381,6 +381,79 @@ Date: ${new Date(payment.date).toLocaleString()}
     URL.revokeObjectURL(url);
 }
 
+// Receipts
+function showReceipts() {
+    const list = document.getElementById('receiptsList');
+    if (!list) return;
+    
+    if (paymentHistory.length === 0) {
+        list.innerHTML = `
+            <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                <i class="fas fa-receipt" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <p>No receipts yet</p>
+                <p style="font-size: 0.9rem;">Complete a payment to get your first receipt</p>
+            </div>
+        `;
+    } else {
+        list.innerHTML = paymentHistory.map(p => `
+            <div class="history-item" style="cursor: pointer;" onclick="downloadSpecificReceipt('${p.receiptNumber}')">
+                <div class="history-item-info">
+                    <h4><i class="fas fa-receipt" style="color: var(--primary-light);"></i> ${p.receiptNumber}</h4>
+                    <p>${p.tollgate}</p>
+                    <p style="font-size: 0.85rem; color: var(--gray);">${new Date(p.date).toLocaleString('en-ZA')}</p>
+                </div>
+                <div style="text-align: right;">
+                    <div class="history-item-amount">R${p.amount.toFixed(2)}</div>
+                    <div style="font-size: 0.75rem; color: var(--gray); margin-top: 0.3rem;">
+                        <i class="fas fa-download"></i> Click to download
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    document.getElementById('receiptsModal').classList.add('active');
+}
+
+function closeReceipts() {
+    document.getElementById('receiptsModal').classList.remove('active');
+}
+
+function downloadSpecificReceipt(receiptNumber) {
+    const payment = paymentHistory.find(p => p.receiptNumber === receiptNumber);
+    if (!payment) return;
+    
+    const content = `
+=====================================
+         TOOLLGATE RECEIPT
+=====================================
+
+Receipt Number: ${payment.receiptNumber}
+Tollgate: ${payment.tollgate}
+Location: ${payment.location}
+Vehicle Type: ${payment.vehicle.charAt(0).toUpperCase() + payment.vehicle.slice(1)}
+Payment Method: ${payment.method.charAt(0).toUpperCase() + payment.method.slice(1)}
+
+-------------------------------------
+Amount Paid: R${payment.amount.toFixed(2)}
+-------------------------------------
+
+Date: ${new Date(payment.date).toLocaleString('en-ZA')}
+
+=====================================
+    Thank you for using Toollgate!
+         Safe travels! 🛣️
+=====================================
+    `;
+    
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Toollgate-Receipt-${payment.receiptNumber}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
 // History
 function showHistory() {
     const list = document.getElementById('historyList');
