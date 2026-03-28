@@ -30,9 +30,14 @@ let selectedVehicle = 'car';
 let selectedMethod = 'card';
 let paymentHistory = [];
 
-// Vehicle pricing
-const vehiclePrices = { motorcycle: 0, car: 1, truck: 2.5, bus: 2 };
-const serviceFee = 1.50;
+// Vehicle pricing (multipliers applied to base tollgate price)
+const vehiclePrices = { 
+    motorcycle: 0,    // Free
+    car: 1,           // Base price (1x)
+    truck: 2.5,       // 2.5x base price
+    bus: 2            // 2x base price
+};
+const serviceFee = 1.50; // Fixed service fee
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -168,14 +173,31 @@ document.querySelectorAll('.method-option').forEach(option => {
 
 function updatePaymentSummary() {
     if (!selectedTollgate) return;
-    
+
     const vehicleMultiplier = vehiclePrices[selectedVehicle];
     const tollFee = selectedTollgate.basePrice * vehicleMultiplier;
     const total = tollFee + serviceFee;
-    
+
     document.getElementById('tollFee').textContent = `R${tollFee.toFixed(2)}`;
     document.getElementById('totalAmount').textContent = `R${total.toFixed(2)}`;
     document.getElementById('payAmount').textContent = `R${total.toFixed(2)}`;
+    
+    // Update vehicle price display
+    document.querySelectorAll('.vehicle-option').forEach(opt => {
+        const type = opt.dataset.type;
+        const priceEl = opt.querySelector('.price');
+        if (priceEl) {
+            const multiplier = vehiclePrices[type];
+            const price = selectedTollgate.basePrice * multiplier;
+            if (type === 'motorcycle') {
+                priceEl.textContent = 'Free';
+            } else if (type === 'car') {
+                priceEl.textContent = `R${selectedTollgate.basePrice}`;
+            } else {
+                priceEl.textContent = `R${price.toFixed(2)}`;
+            }
+        }
+    });
 }
 
 // PAYMENT PROCESSING
@@ -203,7 +225,20 @@ function showPaymentAnimation(tollgateData) {
         return;
     }
 
+    // Calculate and log pricing for debugging
+    const vehicleMultiplier = vehiclePrices[tollgateData.vehicle];
+    const baseToll = tollgateData.tollgate.basePrice;
+    const tollFee = baseToll * vehicleMultiplier;
+    const finalTotal = tollFee + serviceFee;
+    
     console.log('🎬 Starting payment animation...');
+    console.log('💰 Pricing Breakdown:');
+    console.log('   Base Toll: R' + baseToll.toFixed(2));
+    console.log('   Vehicle: ' + tollgateData.vehicle + ' (x' + vehicleMultiplier + ')');
+    console.log('   Toll Fee: R' + tollFee.toFixed(2));
+    console.log('   Service Fee: R' + serviceFee.toFixed(2));
+    console.log('   TOTAL: R' + finalTotal.toFixed(2));
+    
     animation.classList.add('active');
 
     // Scene 1
@@ -235,9 +270,9 @@ function showPaymentAnimation(tollgateData) {
         }, 500);
     }, 3000);
 
-    // Show receipt (4.5s)
+    // Show receipt modal after animation (4.5s)
     setTimeout(() => {
-        console.log('  → Animation complete, showing receipt...');
+        console.log('  → Animation complete, showing receipt for 5 seconds...');
         animation.classList.remove('active');
         scenes.forEach(scene => scene.classList.remove('active'));
         const barrier = document.querySelector('.barrier');
@@ -323,6 +358,11 @@ function showSuccessWithReceipt(tollgateData) {
                 <span style="color: var(--gray); font-size: 0.9rem;">${new Date(payment.date).toLocaleString('en-ZA')}</span>
             </div>
         </div>
+        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 10px; text-align: center;">
+            <p style="color: var(--gray); font-size: 0.85rem; margin: 0;">
+                <i class="fas fa-info-circle"></i> Receipt will auto-close in <span id="countdown">5</span> seconds...
+            </p>
+        </div>
     `;
 
     // FORCE SHOW MODAL
@@ -330,6 +370,19 @@ function showSuccessWithReceipt(tollgateData) {
     successModal.style.alignItems = 'center';
     successModal.style.justifyContent = 'center';
     successModal.classList.add('active');
+    
+    // Auto-close after 5 seconds
+    let countdown = 5;
+    const countdownEl = document.getElementById('countdown');
+    const countdownInterval = setInterval(() => {
+        countdown--;
+        if (countdownEl) countdownEl.textContent = countdown;
+        if (countdown <= 0) {
+            clearInterval(countdownInterval);
+            successModal.classList.remove('active');
+            console.log('✅ Receipt auto-closed');
+        }
+    }, 1000);
     
     setTimeout(() => {
         const isVisible = window.getComputedStyle(successModal).display !== 'none';
@@ -343,7 +396,7 @@ function showSuccessWithReceipt(tollgateData) {
             console.error('❌ Modal still not visible!');
             console.log('Z-index:', window.getComputedStyle(successModal).zIndex);
         } else {
-            console.log('✅ Receipt displayed!');
+            console.log('✅ Receipt displayed for 5 seconds!');
         }
     }, 100);
 }
