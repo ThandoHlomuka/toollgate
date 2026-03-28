@@ -1303,31 +1303,78 @@ body {
 }
 
 .receipt-preview {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+    border: 2px dashed rgba(99, 102, 241, 0.3);
     border-radius: var(--radius-md);
-    padding: 1.5rem;
+    padding: 2rem;
     margin-bottom: 2rem;
     text-align: left;
+    position: relative;
+    overflow: hidden;
+}
+
+.receipt-preview::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--primary) 0px, var(--primary) 10px, transparent 10px, transparent 20px);
+    animation: receiptScroll 3s linear infinite;
+}
+
+@keyframes receiptScroll {
+    to { background-position: 20px 0; }
 }
 
 .receipt-header {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.2);
 }
 
 .receipt-header i {
-    font-size: 1.5rem;
+    font-size: 2rem;
     color: var(--primary-light);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+.receipt-header span {
+    font-size: 1.2rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
 }
 
 .receipt-details {
-    font-size: 0.95rem;
-    line-height: 2;
+    font-size: 1rem;
+    line-height: 2.2;
+}
+
+.receipt-details > div {
+    transition: all 0.3s;
+}
+
+.receipt-details > div:hover {
+    transform: translateX(5px);
+}
+
+.receipt-details i {
+    width: 25px;
+    color: var(--primary-light);
+    margin-right: 0.5rem;
 }
 
 .success-actions {
